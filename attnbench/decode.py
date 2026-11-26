@@ -29,5 +29,8 @@ def decode(x, w_qkv, heads, cache="none"):
             k, v = storage.gather("request")
         # Every available key is in the past. Non-square is_causal=True would mask
         # this single query against the FIRST key instead of the full prefix.
-        outputs.append(F.scaled_dot_product_attention(q[:, -1:], k, v, is_causal=False))
+        # Keep an explicit batch dimension so CUDA fused SDPA backends can run.
+        outputs.append(F.scaled_dot_product_attention(
+            q[:, -1:].unsqueeze(0), k.unsqueeze(0), v.unsqueeze(0),
+            is_causal=False).squeeze(0))
     return torch.cat(outputs, dim=1)
