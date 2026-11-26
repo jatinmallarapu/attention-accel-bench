@@ -1,6 +1,10 @@
 """Render measured CSVs without injecting example or estimated performance values."""
 
+import os
 from pathlib import Path
+
+# Colab exports an inline backend unavailable inside a clean subprocess environment.
+os.environ["MPLBACKEND"] = "Agg"
 
 import matplotlib
 
@@ -24,18 +28,21 @@ def main():
             ax.grid(alpha=0.25)
             plt.tight_layout()
             plt.savefig(root / f"attention_{metric}_{causal}.svg")
+            plt.savefig(root / f"attention_{metric}_{causal}.png", dpi=150)
             plt.close()
     norm = pd.read_csv(root / "rmsnorm.csv")
     norm.pivot(index="hidden", columns="impl", values="effective_gb_s").plot(
         marker="o", ylabel="Logical minimum GB/s", title="RMSNorm: 4,096 rows")
     plt.tight_layout()
     plt.savefig(root / "rmsnorm_bandwidth.svg")
+    plt.savefig(root / "rmsnorm_bandwidth.png", dpi=150)
     plt.close()
     decode = pd.read_csv(root / "kv_decode.csv")
     decode.pivot(index="tokens", columns="cache", values="tokens_s").plot(
         marker="o", ylabel="Tokens/s", title="Single-layer decode, including Python/cache overhead")
     plt.tight_layout()
     plt.savefig(root / "decode.svg")
+    plt.savefig(root / "decode.png", dpi=150)
     plt.close()
     lines = ["# Measured operator results", "", "CUDA-event p50; compile excluded.", "",
              "| Workload | Implementation | p50 ms | p95 ms |", "|---|---|---:|---:|"]

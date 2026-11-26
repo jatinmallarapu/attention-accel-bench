@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import json
 import subprocess
 import sys
 import zipfile
@@ -28,8 +29,19 @@ def main():
     ]
     for command in stages:
         print("STAGE", command[0], flush=True)
-        subprocess.run([sys.executable, "-m", *command], check=True)
+        Path("results/run_status.json").write_text(json.dumps({
+            "status": "running", "stage": command[0]}))
+        try:
+            subprocess.run([sys.executable, "-m", *command], check=True)
+        except subprocess.CalledProcessError:
+            Path("results/run_status.json").write_text(json.dumps({
+                "status": "failed", "stage": command[0]}))
+            bundle()
+            raise
         bundle()
+    Path("results/run_status.json").write_text(json.dumps({
+        "status": "complete", "stages": [command[0] for command in stages]}, indent=2) + "\n")
+    bundle()
     if args.export:
         payload = base64.b64encode(Path("attention-results.zip").read_bytes()).decode()
         print("BEGIN_" + "ATTN_RESULTS\n" + payload + "\nEND_" + "ATTN_RESULTS", flush=True)
