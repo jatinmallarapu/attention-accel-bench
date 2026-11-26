@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "stages": [
+    "pytest",
+    "benchmarks.bench_attention",
+    "benchmarks.bench_rmsnorm",
+    "benchmarks.bench_kv_cache",
+    "benchmarks.profile_attention",
+    "benchmarks.plot_results"
+  ]
+}

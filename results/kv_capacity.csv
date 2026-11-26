@@ -1,0 +1,5 @@
+impl,kv_heads,requests,block_size,live_tokens,capacity_tokens,live_bytes,capacity_bytes,unused_capacity_pct,status
+contiguous,16,64,16,131112,262144,537034752,1073741824,49.9847412109375,calculated_seeded_workload_not_vram_measurement
+paged,16,64,16,131112,131568,537034752,538902528,0.3465888361911711,calculated_seeded_workload_not_vram_measurement
+contiguous,4,64,16,131112,262144,134258688,268435456,49.9847412109375,calculated_seeded_workload_not_vram_measurement
+paged,4,64,16,131112,131568,134258688,134725632,0.3465888361911711,calculated_seeded_workload_not_vram_measurement

@@ -1,0 +1,15 @@
+[
+  {
+    "backend": "math",
+    "status": "supported"
+  },
+  {
+    "backend": "efficient",
+    "status": "supported"
+  },
+  {
+    "backend": "flash",
+    "status": "unsupported",
+    "reason": "No available kernel. Aborting execution."
+  }
+]

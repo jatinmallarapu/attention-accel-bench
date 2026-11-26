@@ -1,0 +1,7 @@
+{
+  "iterations": 10,
+  "kernel_launches": 10,
+  "kernels": {
+    "_attention": 10
+  }
+}

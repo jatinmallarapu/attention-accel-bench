@@ -10,3 +10,4 @@ build/
 results/traces/
 .env
 # Small manifests are versioned; only bulky raw profiler traces are excluded.
+attention-results.zip

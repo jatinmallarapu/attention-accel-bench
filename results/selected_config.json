@@ -1,0 +1,5 @@
+{
+  "block_m": 64,
+  "block_n": 64,
+  "num_warps": 4
+}

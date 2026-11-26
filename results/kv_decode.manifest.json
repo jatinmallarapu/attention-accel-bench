@@ -1,0 +1,37 @@
+{
+  "recorded_utc": "2026-11-26T09:20:22.109663+00:00",
+  "status": "measured",
+  "gpu": "Tesla T4",
+  "compute_capability": [
+    7,
+    5
+  ],
+  "vram_bytes": 15637086208,
+  "torch": "2.6.0+cu124",
+  "triton": "3.2.0",
+  "cuda": "12.4",
+  "driver": "580.82.07",
+  "python": "3.11.18",
+  "dtype": "float16",
+  "seed": 2026,
+  "source_sha256": {
+    "attnbench/__init__.py": "19a35df3161f798e1dcb841904fd89bf95ce6753d7dbe325ad2cbe743a446988",
+    "attnbench/decode.py": "12748fd8df4961ebc888304b35a78063d187b7feaf9785cb1492e49e5b9ad2d0",
+    "attnbench/kv_cache.py": "61d8a4247cfd1e9347411d5c08ce65fb18df1c80fe8c454564181549c8f3eab7",
+    "attnbench/modules.py": "8dab8d4363bb967337f551516a0a9cd083145234e215b7cf3a91cad3fa4f7655",
+    "attnbench/reference.py": "a61343359ad71cff2ad7ad2710de73f2b3ac4ae19de70f24ab3a6dfd7bbda89d",
+    "attnbench/triton_attention.py": "c532c5ff19f361511028245362f1751e942b792c263a7586ad4dff7add5a606f",
+    "attnbench/triton_rmsnorm.py": "fa58790d107a39a1119c3defbd424abc0e4d9de25bf618a0d2e54aa2a67a2e91",
+    "benchmarks/__init__.py": "c1195d8073255b62c34965c41004c160d02293489aacf638efa3dd3e31c92169",
+    "benchmarks/bench_attention.py": "09e9fa6a3e678936b4eeb620b9d08dc8284ae7f3705da6cda3083a6ac51598a5",
+    "benchmarks/bench_kv_cache.py": "61a71ea50e06d5f9c37e26dc4fd8df84fff19dfd481174185f7d39f531c8c396",
+    "benchmarks/bench_rmsnorm.py": "7f311fd16a04382508eed023c190627b3ee22a58ce5571f15365d2f2a72048af",
+    "benchmarks/common.py": "bef201eec1d8b9457ea538816bab3c4f937342a0f0b27084e814e7a6e4c00e0d",
+    "benchmarks/plot_results.py": "27674d990337248952acb4267185f6d967a48d5a14a472be4daaee49c4584694",
+    "benchmarks/profile_attention.py": "bda120f0379b272047b4b03a019c11c72b7676110c0d260d3739e225a20e4aa1",
+    "benchmarks/run_suite.py": "b3c3c8d01779c0f3dc0800942836e7bf3972adb5c90fdc5e607b6829e382537c"
+  },
+  "timing_scope": "CUDA events around repeated operator calls; compilation excluded",
+  "memory_scope": "incremental PyTorch allocator peak above live inputs; not process VRAM",
+  "scope": "single attention layer; includes projection, cache and Python loop; not LLM serving"
+}

@@ -11,9 +11,39 @@ An inference engineering lab: implement the math, verify it against high-precisi
 
 ## Results and evidence
 
-GPU measurements are being collected. No GPU speedup is claimed until the measured CSVs, hardware manifests and GPU test report are committed. CPU CI verifies reference math, cache ownership and decode equivalence; it skips CUDA tests explicitly.
+Measured on a **Tesla T4 (SM75), FP16, PyTorch 2.6.0+cu124 and Triton 3.2.0**, on November 26, 2026. **59 tests passed on the GPU runtime**. CPU CI runs 16 tests and explicitly skips 43 GPU tests. No paid compute was used.
 
-The seeded 64-request capacity experiment is available through `make capacity`. It calculates logical capacity and fragmentation, rather than claiming measured GPU memory savings.
+| Workload | Naive / eager p50 | SDPA p50 | Triton p50 | Comparison |
+|---|---:|---:|---:|---|
+| Causal attention, N=333 | 1.593 ms | 0.113 ms | 0.081 ms | 1.40× vs SDPA |
+| Causal attention, N=2048 | 51.429 ms | 3.475 ms | 2.520 ms | 1.38× vs SDPA |
+| Causal attention, N=8192 | Not run: budget limit | 47.710 ms | 32.828 ms | 1.45× vs SDPA |
+| RMSNorm, width 4,096 | 2.800 ms | — | 0.305 ms | 9.19× vs eager |
+
+Attention: B=4, H=16, D=64. RMSNorm: 4,096 rows. These are CUDA-event per-call means summarized across samples, with compile excluded; they are not service request tail latencies.
+
+At N=2,048, tiled attention is **20.41× faster than the materialized reference** and uses **16 MiB** incremental allocator peak versus **2,564 MiB**. This excludes already-live inputs and is not total VRAM. The selected tile is **64×64, four warps**, from six published candidates.
+
+**The backend matters:** SDPA selected PyTorch/CUTLASS memory-efficient attention on this T4; a forced FlashAttention probe was unsupported. The measured Triton win is against that backend on these shapes, not a claim to beat FlashAttention-2 or other GPUs.
+
+**Where the simple design loses:** at 256 decode tokens, no-cache was faster than the Python-managed contiguous cache. At 2,048 tokens:
+
+| Single-layer decode | p50 ms | Tokens/s |
+|---|---:|---:|
+| none | 959.98 | 2,133 |
+| contiguous | 366.83 | 5,583 |
+| paged | 700.74 | 2,923 |
+
+Contiguous caching is 2.62× faster than no-cache here. Paging is slower than contiguous because this teaching implementation gathers/copies blocks; it is not a fused paged-attention kernel. All modes produce matching last-token outputs. These are synthetic single-layer measurements, not model serving throughput.
+
+**Calculated capacity, separate from timings:** for the seeded 64-request workload, unused capacity is **49.98% contiguous vs 0.35% paged**. Four KV heads use **¼ the KV bytes** of sixteen at equal token capacity. A preallocated pool still reserves all of its blocks.
+
+![Causal attention latency](results/attention_p50_ms_True.png)
+![Incremental attention allocation](results/attention_incremental_peak_bytes_True.png)
+
+Audit the captured evidence with `python scripts/verify_results.py`. Test-report hostnames are omitted.
+
+[Full measurements and caveats](docs/RESULTS.md) · [Raw CSVs, manifests and test reports](results/) · [Measurement protocol](docs/MEASUREMENT.md)
 
 ## Reproduce
 
@@ -77,7 +107,7 @@ Backend selection is explicit; custom kernels reject unsupported dtypes, layouts
 
 ## Limitations and next steps
 
-Custom kernels support FP16 contiguous self-attention only, head dimensions 16/32/64/128, without dropout, arbitrary masks or a backward pass. SDPA selects a backend based on hardware and inputs; it is **not assumed to use FlashAttention-2 on T4**. No claim of beating SDPA is made in advance. The tile sweep tunes one separate shape and publishes all candidates; it is not exhaustive autotuning.
+Custom kernels support FP16 contiguous self-attention only, head dimensions 16/32/64/128, without dropout, arbitrary masks or a backward pass. SDPA selects a backend based on hardware and inputs; it is **not assumed to use FlashAttention-2 on T4**. The tile sweep tunes one separate shape and publishes all candidates; it is not exhaustive autotuning.
 
 Decode benchmarks are a single synthetic attention layer with projection and Python-loop overhead, not end-to-end LLM serving. Cache memory figures exclude model weights and the allocator's reserved pool. Measurements on one T4 do not establish portability or performance on Hopper, CPUs or AMD GPUs. Future work includes a fused paged decode kernel, backward support, shape-specific tuning, and layer streaming with measured PCIe/compute overlap. Tokenization and layer streaming are discussed as extensions, not implemented features. See [interview notes](docs/INTERVIEW_GUIDE.md).
 

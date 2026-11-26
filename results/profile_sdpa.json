@@ -1,0 +1,7 @@
+{
+  "iterations": 10,
+  "kernel_launches": 10,
+  "kernels": {
+    "fmha_cutlassF_f16_aligned_64x64_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 64, 64, 64, true, true>::Params)": 10
+  }
+}
