@@ -1,0 +1,2 @@
+# Install CPU PyTorch from its CPU index before this file on machines without CUDA.
+-e .[dev]
